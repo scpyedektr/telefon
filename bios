@@ -1,4 +1,4 @@
 {
   "version": "1.0.0",
-  "apps": ["settings", "calculator", "notes", "browser", "clock", "music", "camera", "messages", "photos", "weather", "calendar", "phone"]
+  "apps": ["calculator", "notes"]
 }
