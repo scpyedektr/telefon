@@ -1,9 +1,8 @@
-// Tarayıcı Uygulaması (Arama + Iframe engelini aşan sistem)
+// Tarayıcı Uygulaması — Arama + Uygulama İçi Sonuçlar
 return {
     render() {
         return `
             <div style="background:#f2f2f7;min-height:100%;display:flex;flex-direction:column">
-                <!-- ÜST BAR -->
                 <div style="padding:12px;background:#fff;border-bottom:1px solid #ddd">
                     <div style="display:flex;gap:8px;margin-bottom:8px">
                         <input id="br-url" placeholder="Ara veya URL gir..."
@@ -13,25 +12,20 @@ return {
                             background:#007aff;color:#fff;font-weight:600;cursor:pointer">Git</button>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
-                        <button onclick="window.__brSearch('google')" style="padding:6px 12px;border:none;border-radius:6px;background:#e5e5ea;font-size:12px;cursor:pointer">🔍 Google</button>
-                        <button onclick="window.__brSearch('youtube')" style="padding:6px 12px;border:none;border-radius:6px;background:#ff3b30;color:#fff;font-size:12px;cursor:pointer">▶ YouTube</button>
-                        <button onclick="window.__brSearch('wikipedia')" style="padding:6px 12px;border:none;border-radius:6px;background:#e5e5ea;font-size:12px;cursor:pointer">📖 Wikipedia</button>
-                        <button onclick="window.__brSearch('github')" style="padding:6px 12px;border:none;border-radius:6px;background:#24292e;color:#fff;font-size:12px;cursor:pointer">🐙 GitHub</button>
+                        <button onclick="window.__brEngine('google')" style="padding:6px 12px;border:none;border-radius:6px;background:#e5e5ea;font-size:12px;cursor:pointer">🔍 Google</button>
+                        <button onclick="window.__brEngine('youtube')" style="padding:6px 12px;border:none;border-radius:6px;background:#ff3b30;color:#fff;font-size:12px;cursor:pointer">▶ YouTube</button>
+                        <button onclick="window.__brEngine('wikipedia')" style="padding:6px 12px;border:none;border-radius:6px;background:#e5e5ea;font-size:12px;cursor:pointer">📖 Wikipedia</button>
+                        <button onclick="window.__brEngine('github')" style="padding:6px 12px;border:none;border-radius:6px;background:#24292e;color:#fff;font-size:12px;cursor:pointer">🐙 GitHub</button>
                     </div>
                 </div>
 
-                <!-- SONUÇ ALANI -->
                 <div id="br-content" style="flex:1;overflow-y:auto;padding:16px;background:#fff">
                     <div style="text-align:center;padding:40px 20px;color:#8e8e93">
                         <div style="font-size:48px;margin-bottom:12px">🌐</div>
                         <div style="font-size:14px">Arama yap veya URL gir</div>
-                        <div style="font-size:12px;margin-top:6px;opacity:0.7">
-                            Not: YouTube/Google gibi siteler güvenlik nedeniyle iframe'de açılmaz.
-                        </div>
                     </div>
                 </div>
 
-                <!-- ALT ARAÇ ÇUBUĞU -->
                 <div style="padding:10px 16px;background:#fff;border-top:1px solid #ddd;
                     display:flex;justify-content:space-around;font-size:12px;color:#007aff">
                     <button onclick="window.__brBack()" style="background:none;border:none;color:#007aff;cursor:pointer">⬅ Geri</button>
@@ -46,17 +40,17 @@ return {
         const urlInput = document.getElementById('br-url');
         let history = [];
         let currentUrl = '';
+        let currentEngine = 'google';
 
         const setContent = (html) => { content.innerHTML = html; };
 
-        const showExternalNotice = (url, title) => {
+        const showExternal = (url, title) => {
             setContent(`
                 <div style="text-align:center;padding:40px 20px">
                     <div style="font-size:48px;margin-bottom:12px">🔗</div>
                     <h2 style="font-size:16px;margin-bottom:8px">${title}</h2>
                     <p style="font-size:12px;color:#8e8e93;margin-bottom:16px">
-                        Bu site güvenlik nedeniyle uygulama içinde açılamaz.<br>
-                        Dışarıda açmak için butona bas:
+                        Bu site güvenlik nedeniyle uygulama içinde açılamaz.
                     </p>
                     <div style="font-size:11px;color:#007aff;word-break:break-all;margin-bottom:16px">${url}</div>
                     <a href="${url}" target="_blank" rel="noopener noreferrer"
@@ -68,45 +62,90 @@ return {
             `);
         };
 
-        const embeddableSites = [
-            { match: /wikipedia\.org/i, title: 'Wikipedia' },
-            { match: /example\.com/i, title: 'Example' },
-            { match: /github\.com/i, title: 'GitHub' },
-            { match: /raw\.githubusercontent\.com/i, title: 'GitHub Raw' },
-            { match: /openstreetmap\.org/i, title: 'OpenStreetMap' },
-            { match: /bing\.com/i, title: 'Bing' },
-            { match: /duckduckgo\.com/i, title: 'DuckDuckGo' },
+        const embeddable = [
+            /wikipedia\.org/i,
+            /example\.com/i,
+            /github\.com/i,
+            /raw\.githubusercontent\.com/i,
+            /openstreetmap\.org/i,
+            /bing\.com/i,
+            /duckduckgo\.com/i,
         ];
 
         const navigate = (url) => {
             if (!url) return;
-            if (!/^https?:\/\//i.test(url)) {
-                url = 'https://' + url;
-            }
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            history.push(currentUrl);
             currentUrl = url;
             urlInput.value = url;
 
-            const embeddable = embeddableSites.find(s => s.match.test(url));
-            if (embeddable) {
+            if (embeddable.some(r => r.test(url))) {
                 setContent(`
                     <iframe src="${url}" style="width:100%;height:100%;border:none;border-radius:8px"
                         sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
                 `);
             } else {
-                showExternalNotice(url, embeddable ? embeddable.title : 'Dış Site');
+                showExternal(url, url.replace(/^https?:\/\//, '').split('/')[0]);
             }
         };
 
-        const search = (engine, query) => {
-            const q = encodeURIComponent(query || '');
-            const urls = {
-                google: `https://www.google.com/search?q=${q}`,
-                youtube: `https://www.youtube.com/results?search_query=${q}`,
-                wikipedia: `https://tr.wikipedia.org/w/index.php?search=${q}`,
-                github: `https://github.com/search?q=${q}`,
-            };
-            const url = urls[engine] || urls.google;
-            navigate(url);
+        // Wikipedia API ile uygulama içi arama
+        const searchWikipedia = async (q) => {
+            setContent(`<div style="text-align:center;padding:40px;color:#8e8e93">Aranıyor...</div>`);
+            try {
+                const res = await fetch(`https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&format=json&origin=*`);
+                const data = await res.json();
+                const results = data.query?.search || [];
+                if (!results.length) {
+                    setContent(`<div style="padding:20px;color:#8e8e93">Sonuç bulunamadı</div>`);
+                    return;
+                }
+                setContent(`
+                    <div>
+                        ${results.map(r => `
+                            <div onclick="window.__brWiki('${r.title}')" style="padding:12px;border-bottom:1px solid #eee;cursor:pointer">
+                                <div style="font-size:14px;font-weight:600;color:#007aff">${r.title}</div>
+                                <div style="font-size:12px;color:#555;margin-top:4px">${r.snippet.replace(/<[^>]+>/g,'')}...</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `);
+            } catch (e) {
+                setContent(`<div style="padding:20px;color:#ff3b30">Arama hatası: ${e.message}</div>`);
+            }
+        };
+
+        window.__brWiki = async (title) => {
+            setContent(`<div style="text-align:center;padding:40px;color:#8e8e93">Yükleniyor...</div>`);
+            try {
+                const res = await fetch(`https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+                const data = await res.json();
+                setContent(`
+                    <div style="padding:20px">
+                        <h2 style="font-size:18px;margin-bottom:12px">${data.title}</h2>
+                        <img src="${data.thumbnail?.source || ''}" style="max-width:100%;border-radius:8px;margin-bottom:12px" onerror="this.style.display='none'">
+                        <p style="font-size:13px;line-height:1.6;color:#333">${data.extract || 'Özet bulunamadı.'}</p>
+                    </div>
+                `);
+            } catch (e) {
+                setContent(`<div style="padding:20px;color:#ff3b30">Hata: ${e.message}</div>`);
+            }
+        };
+
+        const doSearch = (engine, q) => {
+            currentEngine = engine;
+            if (engine === 'wikipedia') {
+                searchWikipedia(q);
+            } else if (engine === 'youtube') {
+                window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank');
+                showExternal(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, 'YouTube Arama');
+            } else if (engine === 'github') {
+                window.open(`https://github.com/search?q=${encodeURIComponent(q)}`, '_blank');
+                showExternal(`https://github.com/search?q=${encodeURIComponent(q)}`, 'GitHub Arama');
+            } else {
+                window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank');
+                showExternal(`https://www.google.com/search?q=${encodeURIComponent(q)}`, 'Google Arama');
+            }
         };
 
         const go = () => {
@@ -115,28 +154,22 @@ return {
             if (/^https?:\/\//i.test(val) || val.includes('.')) {
                 navigate(val);
             } else {
-                search('google', val);
+                doSearch(currentEngine, val);
             }
         };
 
         document.getElementById('br-go').onclick = go;
         urlInput.onkeydown = (e) => { if (e.key === 'Enter') go(); };
 
-        window.__brSearch = (engine) => {
+        window.__brEngine = (engine) => {
             const q = urlInput.value.trim();
-            search(engine, q);
+            if (q) doSearch(engine, q);
+            else currentEngine = engine;
         };
-
-        window.__brGo = (url) => navigate(url);
         window.__brBack = () => {
-            if (history.length > 0) {
-                const prev = history.pop();
-                navigate(prev);
-            }
+            if (history.length) navigate(history.pop());
         };
         window.__brRefresh = () => { if (currentUrl) navigate(currentUrl); };
-        window.__brExternal = () => {
-            if (currentUrl) window.open(currentUrl, '_blank', 'noopener,noreferrer');
-        };
+        window.__brExternal = () => { if (currentUrl) window.open(currentUrl, '_blank'); };
     }
 };
