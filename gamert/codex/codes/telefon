@@ -1,1 +1,110 @@
+// ============================================
+// GAMERT OS — ANA ÇEKİRDEK
+// GitHub: gamert/codex/codes/telefon
+// ============================================
 
+const GAMERT_APPS = [
+    { id: 'snake',      name: 'Snake',         icon: '🐍', color: '#00ff88' },
+    { id: 'tictactoe',  name: 'XOX',           icon: '⭕', color: '#ff2d55' },
+    { id: 'reflex',     name: 'Reflex',        icon: '⚡', color: '#ffcc00' },
+    { id: 'gamepad',    name: 'Gamepad Test',  icon: '🎮', color: '#af52de' },
+    { id: 'sysinfo',    name: 'Sistem Bilgisi',icon: '📊', color: '#007aff' },
+    { id: 'boost',      name: 'GAMERT BOOST',  icon: '🚀', color: '#ff9500' },
+];
+
+return {
+    render() {
+        return `
+            <div id="gamert-root" style="
+                min-height:100%; background:linear-gradient(180deg,#0a0a12,#12121f);
+                color:#fff; padding:20px; font-family:'Segoe UI',system-ui,sans-serif;
+                display:flex; flex-direction:column;">
+
+                <!-- ÜST BAR -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                    <div>
+                        <div style="font-size:24px; font-weight:900; letter-spacing:2px;
+                            background:linear-gradient(90deg,#00ff88,#af52de);
+                            -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                            GAMERT OS
+                        </div>
+                        <div style="font-size:11px; opacity:0.6; letter-spacing:1px;">v1.0.0 • GAMING EDITION</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="width:10px; height:10px; background:#00ff88; border-radius:50%;
+                            box-shadow:0 0 10px #00ff88; animation:pulse 1.5s infinite;"></div>
+                        <span style="font-size:11px; color:#00ff88;">ONLINE</span>
+                    </div>
+                </div>
+
+                <!-- DURUM KARTI -->
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(0,255,136,0.2);
+                    border-radius:16px; padding:16px; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span style="font-size:12px; opacity:0.7;">CPU</span>
+                        <span style="font-size:12px; color:#00ff88;">42%</span>
+                    </div>
+                    <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; margin-bottom:12px;">
+                        <div style="width:42%; height:100%; background:linear-gradient(90deg,#00ff88,#00aaff); border-radius:3px;"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span style="font-size:12px; opacity:0.7;">RAM</span>
+                        <span style="font-size:12px; color:#af52de;">68%</span>
+                    </div>
+                    <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
+                        <div style="width:68%; height:100%; background:linear-gradient(90deg,#af52de,#ff2d55); border-radius:3px;"></div>
+                    </div>
+                </div>
+
+                <!-- UYGULAMA LİSTESİ -->
+                <div style="font-size:12px; opacity:0.6; margin-bottom:12px; letter-spacing:1px;">UYGULAMALAR</div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                    ${GAMERT_APPS.map(app => `
+                        <div onclick="window.__gamertOpen('${app.id}')" style="
+                            background:rgba(255,255,255,0.05);
+                            border:1px solid rgba(255,255,255,0.1);
+                            border-radius:16px; padding:16px 8px; text-align:center;
+                            cursor:pointer; transition:all 0.2s;"
+                            onmouseover="this.style.borderColor='${app.color}'; this.style.background='rgba(255,255,255,0.1)'"
+                            onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05)'">
+                            <div style="font-size:32px; margin-bottom:6px;">${app.icon}</div>
+                            <div style="font-size:11px; font-weight:600;">${app.name}</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- ALT BİLGİ -->
+                <div style="margin-top:auto; text-align:center; padding-top:20px;
+                    font-size:10px; opacity:0.4; letter-spacing:1px;">
+                    GAMERT OS • POWERED BY SETA ENGINE
+                </div>
+            </div>
+        `;
+    },
+    init() {
+        window.__gamertOpen = (appId) => {
+            const container = document.getElementById('app-container');
+            if (!container) return;
+            container.innerHTML = `
+                <div style="padding:40px 20px; text-align:center; background:#0a0a12; color:#fff; height:100%;">
+                    <div style="font-size:48px">🚧</div>
+                    <h2 style="margin-top:16px;">${appId}</h2>
+                    <p style="opacity:.6; margin-top:8px; font-size:13px;">Bu oyun/modül yapım aşamasında.</p>
+                    <button onclick="window.__gamertHome()"
+                        style="margin-top:20px; padding:10px 20px; border:none; border-radius:8px;
+                        background:#00ff88; color:#000; font-weight:600; cursor:pointer;">
+                        ← GAMERT Ana Ekran
+                    </button>
+                </div>
+            `;
+        };
+
+        window.__gamertHome = () => {
+            const container = document.getElementById('app-container');
+            if (!container) return;
+            const handler = runAppCode('gamert', GH.appCache['gamert'].code);
+            container.innerHTML = handler.render();
+            handler.init();
+        };
+    }
+};
