@@ -1,4 +1,16 @@
 {
   "version": "1.0.0",
-  "apps": ["calculator", "notes", "settings", "music", "photos", "weather", "clock", "camera", "messages", "browser", "phone"]
+  "apps": [
+    "calculator",
+    "notes",
+    "settings",
+    "music",
+    "photos",
+    "weather",
+    "clock",
+    "camera",
+    "messages",
+    "browser",
+    "phone"
+  ]
 }
